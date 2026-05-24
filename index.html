@@ -1262,7 +1262,7 @@ function setupControls() {
   });
 
   // Image upload
-  document.getElementById('img-upload').addEventListener('change', e=>{
+  /*document.getElementById('img-upload').addEventListener('change', e=>{
     const file=e.target.files[0];
     if(!file) return;
     const url = URL.createObjectURL(file);
@@ -1278,6 +1278,68 @@ function setupControls() {
     document.getElementById('audio-name').textContent=file.name;
     document.getElementById('audio-controls').classList.add('visible');
     showToast('🎵 โหลดเพลงสำเร็จ! กด ▶️ เพื่อเล่น');
+  });*/
+
+  // Image upload
+  document.getElementById('img-upload').addEventListener('change', e=>{
+    const file=e.target.files[0];
+    if(!file) return;
+    const url = URL.createObjectURL(file);
+    updateFrameTexture(selectedFrame, url);
+
+    // อ่านไฟล์เพื่อส่งเข้า Google Drive
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const base64Data = event.target.result.split(',')[1];
+      
+      // เช็คว่าหน้าเว็บเปิดผ่าน Google Web App หรือไม่
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler((res) => {
+            showToast(`📥 บันทึกรูปภาพลงคลังเรียบร้อย!`);
+          })
+          .uploadFileToDrive({
+            picData: base64Data,
+            picMime: file.type,
+            picName: `frame_${selectedFrame+1}_${file.name}`
+          });
+      } else {
+        // แจ้งเตือนกรณีผู้ใช้ไปเปิดบน GitHub Pages ตรงๆ
+        showToast(`⚠️ แสดงผลในระบบ 3D แล้ว แต่ไม่ได้บันทึกลงฐานข้อมูล (เนื่องจากไม่ได้เปิดผ่าน Google Web App)`);
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Audio upload
+  document.getElementById('audio-upload').addEventListener('change', e=>{
+    const file=e.target.files[0];
+    if(!file) return;
+    const url=URL.createObjectURL(file);
+    audioEl.src=url;
+    document.getElementById('audio-name').textContent=file.name;
+    document.getElementById('audio-controls').classList.add('visible');
+    showToast('🎵 โหลดเพลงเรียบร้อย...');
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const base64Data = event.target.result.split(',')[1];
+      
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler((res) => {
+            showToast('✅ อัปโหลดเสียงเข้าฐานข้อมูลเรียบร้อยแล้ว!');
+          })
+          .uploadFileToDrive({
+            audioData: base64Data,
+            audioMime: file.type,
+            audioName: file.name
+          });
+      } else {
+        showToast('⚠️ เล่นเพลงในระบบได้ แต่เสียงจะไม่ถูกบันทึกลงฐานข้อมูล');
+      }
+    };
+    reader.readAsDataURL(file);
   });
 
   document.getElementById('play-btn').addEventListener('click', ()=>{
