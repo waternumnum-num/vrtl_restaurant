@@ -1491,7 +1491,7 @@ function loadLatestSavedData() {
             const fileId = data.picUrl.match(/[-\w]{25,}/);
             // ✅ แก้ไข: เพิ่มการตรวจสอบว่า fileId ต้องไม่เป็น null หรือไม่มีค่า
             if (fileId && fileId[0]) {
-              const directImgUrl = 'https://docs.google.com/uc?export=view&id=${fileId[0]}';
+              const directImgUrl = 'https://docs.google.com/thumbnail?sz=w1024&id=${fileId[0]}';
               updateFrameTexture(targetFrame, directImgUrl);
             }
           }
