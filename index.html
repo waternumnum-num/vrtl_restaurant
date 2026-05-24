@@ -1491,7 +1491,7 @@ function loadLatestSavedData() {
             const fileId = data.picUrl.match(/[-\w]{25,}/);
             // ✅ แก้ไข: เพิ่มการตรวจสอบว่า fileId ต้องไม่เป็น null หรือไม่มีค่า
             if (fileId && fileId[0]) {
-              const directImgUrl = `https://docs.google.com/uc?export=view&id=${fileId[0]}`;
+              const directImgUrl = 'https://docs.google.com/uc?export=view&id=${fileId[0]}';
               updateFrameTexture(targetFrame, directImgUrl);
             }
           }
@@ -1501,7 +1501,7 @@ function loadLatestSavedData() {
             const fileId = data.audioUrl.match(/[-\w]{25,}/);
             // ✅ แก้ไข: เพิ่มการตรวจสอบว่า fileId ต้องไม่เป็น null หรือไม่มีค่า
             if (fileId && fileId[0]) {
-              const directAudioUrl = `https://docs.google.com/uc?export=download&id=${fileId[0]}`;
+              const directAudioUrl = 'https://docs.google.com/uc?export=download&id=${fileId[0]}';
               
               if (typeof audioEl !== 'undefined' && audioEl) {
                 audioEl.src = directAudioUrl;
