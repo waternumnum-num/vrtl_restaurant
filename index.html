@@ -643,6 +643,7 @@ function init() {
   setTimeout(()=>{
     document.getElementById('loading').classList.add('hidden');
   }, 1800);
+  loadLatestSavedData();
 }
 
 // ============================================================
@@ -1465,6 +1466,53 @@ function showToast(msg) {
   t.textContent=msg;
   t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ฟังก์ชันสำหรับดึงค่าล่าสุดจาก Google Sheets มาแสดงผลอัตโนมัติ
+function loadLatestSavedData() {
+  // ตรวจสอบว่าหน้าเว็บรันอยู่ภายใต้สภาพแวดล้อมของ Google Apps Script Web App หรือไม่
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    
+    google.script.run
+      .withSuccessHandler((data) => {
+        if (data && data.success) {
+          
+          // 1. อัปเดตรูปภาพล่าสุดเข้าสู่กรอบรูปที่เลือกไว้ (ตัวอย่างนี้อัปเดตเข้ากรอบที่บันทึกล่าสุด)
+          if (data.picUrl && data.picUrl !== "ไม่ได้อัปโหลด") {
+            // ดึงข้อมูลชื่อไฟล์เพื่อตรวจหาเลขกรอบรูป (เช่น frame_2_xxx จะอัปเดตเข้ากรอบที่ 2)
+            let targetFrame = selectedFrame; 
+            if (data.picName && data.picName.startsWith("frame_")) {
+              const parts = data.picName.split("_");
+              if (parts.length > 1) {
+                targetFrame = parseInt(parts[1]) - 1; // แปลงกลับเป็น Index (0-3)
+              }
+            }
+            
+            // ใช้เทคนิคดึงภาพผ่าน ID ตรงจาก Drive เพื่อหลีกเลี่ยงปัญหาการแสดงผลบล็อกลิงก์ปกติ
+            const fileId = data.picUrl.match(/[-\w]{25,}/);
+            if (fileId) {
+              const directImgUrl = `https://docs.google.com/uc?export=view&id=${fileId[0]}`;
+              updateFrameTexture(targetFrame, directImgUrl);
+            }
+          }
+          
+          // 2. อัปเดตไฟล์เสียงล่าสุดเข้าเครื่องเล่นเพลงในร้าน
+          if (data.audioUrl && data.audioUrl !== "ไม่ได้อัปโหลด") {
+            const fileId = data.audioUrl.match(/[-\w]{25,}/);
+            if (fileId) {
+              const directAudioUrl = `https://docs.google.com/uc?export=download&id=${fileId[0]}`;
+              
+              audioEl.src = directAudioUrl;
+              document.getElementById('audio-name').textContent = data.audioName || "เพลงล่าสุดจากระบบ";
+              document.getElementById('audio-controls').classList.add('visible');
+              showToast("📥 โหลดเพลงล่าสุดของร้านเรียบร้อยแล้ว!");
+            }
+          }
+          
+        }
+      })
+      .getLastConfig(); // เรียกฟังก์ชันหลังบ้านในสคริปต์ รหัส.gs
+  }
 }
 
 // ============================================================
